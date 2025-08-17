@@ -54,28 +54,14 @@ export default function ConfigureInterviewPage() {
   });
   
   useEffect(() => {
-    const fetchResume = async () => {
-      let resume = '';
-      if (user) {
-          try {
-              const userDoc = await getDoc(doc(db, 'users', user.uid));
-              if (userDoc.exists()) {
-                  const userData = userDoc.data();
-                  resume = userData.resumeText || '';
-              }
-          } catch (error) {
-              console.error("Failed to fetch user profile:", error);
-          }
-      } else {
-          // Ghost mode
-          resume = sessionStorage.getItem('ghostResume') || '';
-      }
-      setResumeText(resume);
-    };
-    if (!loading) {
-      fetchResume();
+    // For ghost mode, try to get resume from session storage
+    if (!user) {
+      const ghostResume = sessionStorage.getItem('ghostResume') || '';
+      setResumeText(ghostResume);
     }
-  }, [user, loading]);
+     // A user might navigate here, but we depend on profile page for resume text.
+     // For now, we will proceed without it if not available.
+  }, [user]);
 
   const { watch } = form;
   const watchInterviewType = watch('interviewType');
@@ -306,5 +292,3 @@ export default function ConfigureInterviewPage() {
     </div>
   );
 }
-
-    
