@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useForm } from 'react-hook-form';
@@ -41,12 +41,16 @@ export default function NewInterviewPage() {
     },
   });
 
-  if (loading) return <div>Loading...</div>;
-  if (!user) {
-    router.push('/login');
-    return null;
-  }
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [loading, user, router]);
 
+  if (loading || !user) {
+    return <div>Loading...</div>;
+  }
+  
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsGenerating(true);
     try {
