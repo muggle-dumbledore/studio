@@ -63,20 +63,12 @@ export default function ConfigureInterviewPage() {
                   const userData = userDoc.data();
                   resume = userData.resumeText || '';
               }
-               if (!resume) {
-                  toast({ title: "Resume Missing", description: "You don't have a resume saved. Please set up your profile." });
-                  router.push('/profile/setup');
-               }
           } catch (error) {
               console.error("Failed to fetch user profile:", error);
           }
       } else {
           // Ghost mode
           resume = sessionStorage.getItem('ghostResume') || '';
-          if (!resume) {
-              toast({ title: "No Resume Found", description: "You need to provide a resume to start a ghost session." });
-              router.push('/profile/setup');
-          }
       }
       setResumeText(resume);
     };
@@ -302,7 +294,7 @@ export default function ConfigureInterviewPage() {
 
             <div className="flex justify-end gap-4 mt-8">
                 {user && <Button type="button" variant="outline" disabled={isGenerating}>Save as Default</Button>}
-                <Button type="submit" size="lg" disabled={isGenerating || !resumeText}>
+                <Button type="submit" size="lg" disabled={isGenerating}>
                     {isGenerating ? 'Generating Your Interview...' : 'Start Interview'}
                 </Button>
             </div>
