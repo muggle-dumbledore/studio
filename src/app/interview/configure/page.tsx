@@ -97,13 +97,17 @@ export default function ConfigureInterviewPage() {
     setIsGenerating(true);
     try {
       const generationInput = {
-        resumeText: resumeText,
+        resumeText: resumeText || "No resume provided.", // Ensure it's not an empty string
         roleType: values.roleType,
         companyFocus: values.companyContext,
         skillAreas: values.interviewType,
       };
 
       const questionsResult = await generateQuestions(generationInput);
+      if (!questionsResult) {
+        throw new Error("The AI failed to generate questions. Please try again.");
+      }
+      
       const questions = questionsResult.split('\n').filter(q => q.trim() !== '');
 
       const interviewConfig = { ...values };
@@ -121,22 +125,21 @@ export default function ConfigureInterviewPage() {
         toast({ title: "Success!", description: "Your interview is ready. Starting session..." });
         router.push(`/interview/${docRef.id}/live`);
       } else {
-        // For ghost mode, we don't save to DB. We just proceed.
-        // We'll need to pass this data to the live page, maybe via session storage or query params.
-        // For now, let's just log it and redirect. A proper implementation would pass the data.
-        console.log("Ghost mode interview started with config:", { config: interviewConfig, questions });
+        const ghostInterviewData = {
+          config: interviewConfig,
+          questions: questionsResult,
+        };
+        sessionStorage.setItem('ghostInterview', JSON.stringify(ghostInterviewData));
         toast({ title: "Ghost Session Started", description: "Note: Progress will not be saved." });
-        // This is a simplified flow. A real implementation would need to handle this state.
-        alert("Ghost mode live interview not fully implemented. See console for data.");
-        // router.push(`/interview/ghost/live`);
+        router.push(`/interview/ghost/live`);
       }
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
       toast({
         variant: 'destructive',
         title: 'Generation Failed',
-        description: 'There was an error generating your interview. Please try again.',
+        description: error.message || 'There was an error generating your interview. Please try again.',
       });
     } finally {
       setIsGenerating(false);
@@ -303,3 +306,5 @@ export default function ConfigureInterviewPage() {
     </div>
   );
 }
+
+    
