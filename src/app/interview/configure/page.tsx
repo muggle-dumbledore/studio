@@ -75,7 +75,7 @@ export default function ConfigureInterviewPage() {
     if (!loading) {
       fetchResume();
     }
-  }, [user, loading, router, toast]);
+  }, [user, loading]);
 
   const { watch } = form;
   const watchInterviewType = watch('interviewType');
@@ -97,18 +97,18 @@ export default function ConfigureInterviewPage() {
     setIsGenerating(true);
     try {
       const generationInput = {
-        resumeText: resumeText || "No resume provided.", // Ensure it's not an empty string
+        resumeText: resumeText || "", // Pass empty string if no resume
         roleType: values.roleType,
         companyFocus: values.companyContext,
         skillAreas: values.interviewType,
       };
 
       const questionsResult = await generateQuestions(generationInput);
-      if (!questionsResult) {
-        throw new Error("The AI failed to generate questions. Please try again.");
-      }
       
       const questions = questionsResult.split('\n').filter(q => q.trim() !== '');
+      if (questions.length === 0) {
+        throw new Error("The AI failed to generate questions. Please try different settings.");
+      }
 
       const interviewConfig = { ...values };
 
@@ -127,7 +127,7 @@ export default function ConfigureInterviewPage() {
       } else {
         const ghostInterviewData = {
           config: interviewConfig,
-          questions: questionsResult,
+          questions: questions,
         };
         sessionStorage.setItem('ghostInterview', JSON.stringify(ghostInterviewData));
         toast({ title: "Ghost Session Started", description: "Note: Progress will not be saved." });
