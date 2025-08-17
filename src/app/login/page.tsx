@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
@@ -21,9 +22,13 @@ export default function LoginPage() {
   const { toast } = useToast();
   const { user, loading } = useAuth();
 
-  if (loading) return null;
-  if (user) {
-    router.push('/dashboard');
+  useEffect(() => {
+    if (!loading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, router]);
+
+  if (loading || user) {
     return null;
   }
 
