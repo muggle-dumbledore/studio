@@ -93,8 +93,6 @@ export default function ProfileSetupPage() {
   }, [user, form]);
   
   const handleProceedAsGuest = () => {
-    // In a real scenario, you might store this in session storage
-    // and then navigate to the new interview page.
     const resumeText = form.getValues('resumeText');
     if (!resumeText) {
         toast({
@@ -104,10 +102,8 @@ export default function ProfileSetupPage() {
         });
         return;
     }
-    // For now, just navigating with the concept.
-    // We'll pass the data later.
     sessionStorage.setItem('ghostResume', resumeText);
-    router.push('/interview/new');
+    router.push('/interview/configure');
   }
 
   const handleParseResume = async () => {
