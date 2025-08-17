@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -7,7 +8,7 @@ import { db } from '@/lib/firebase';
 import { doc, getDoc, Timestamp } from 'firebase/firestore';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
@@ -20,6 +21,7 @@ interface InterviewData {
   questions: string;
   createdAt: Timestamp;
   userId: string;
+  status?: 'started' | 'completed';
 }
 
 export default function InterviewPage() {
@@ -69,7 +71,11 @@ export default function InterviewPage() {
 
   const renderQuestions = () => {
     if (!interview?.questions) return null;
-    return interview.questions.split('\n').map((q, i) => (
+    const questionsArray = Array.isArray(interview.questions) 
+      ? interview.questions 
+      : String(interview.questions).split('\n');
+      
+    return questionsArray.map((q, i) => (
       q.trim() && <li key={i} className="mb-4 text-lg">{q}</li>
     ));
   };
@@ -110,12 +116,22 @@ export default function InterviewPage() {
 
   return (
     <div>
-      <Button asChild variant="ghost" className="mb-6">
-        <Link href="/dashboard">
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Dashboard
-        </Link>
-      </Button>
+      <div className="flex justify-between items-center mb-6">
+        <Button asChild variant="ghost">
+            <Link href="/dashboard">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Dashboard
+            </Link>
+        </Button>
+        {interview.status !== 'completed' && (
+            <Button asChild size="lg" className="bg-primary text-background hover:bg-primary/90">
+                <Link href={`/interview/${id}/live`}>
+                    <PlayCircle className="mr-2 h-5 w-5" />
+                    {interview.status === 'started' ? 'Resume Interview' : 'Start Interview'}
+                </Link>
+            </Button>
+        )}
+      </div>
 
       <Card className="border-primary/50 shadow-[0_0_20px_theme(colors.primary/0.3)]">
         <CardHeader>
@@ -125,7 +141,7 @@ export default function InterviewPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-semibold text-primary mb-6 mt-2">Your Questions:</h2>
+          <h2 className="text-2xl font-semibold text-primary mb-6 mt-2">Your Generated Questions:</h2>
           <ul className="list-decimal list-inside space-y-4 pl-2">
             {renderQuestions()}
           </ul>
