@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -22,7 +23,7 @@ export default function Home() {
             <Link href="/signup">Start Practicing</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/profile/setup">Try Ghost Mode</Link>
+            <Link href="/interview/ghost/live">Try Mock Interview</Link>
           </Button>
         </div>
       </div>
