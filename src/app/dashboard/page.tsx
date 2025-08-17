@@ -83,7 +83,7 @@ export default function DashboardPage() {
           <h1 className="text-3xl font-bold text-primary">Dashboard</h1>
           <p className="text-muted-foreground">Welcome back, {user?.email}. Ready for your next challenge?</p>
         </div>
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="bg-primary text-background hover:bg-primary/90">
           <Link href="/interview/new">
             <PlusCircle className="mr-2 h-5 w-5" />
             New Interview

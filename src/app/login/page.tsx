@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -38,6 +38,32 @@ export default function LoginPage() {
         variant: 'destructive',
         title: 'Login failed',
         description: 'Invalid email or password.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const handlePasswordReset = async () => {
+    if (!email) {
+      toast({
+        variant: 'destructive',
+        title: 'Email required',
+        description: 'Please enter your email address to reset your password.',
+      });
+      return;
+    }
+    setIsLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast({
+        title: 'Password Reset Email Sent',
+        description: 'Please check your inbox to reset your password.',
+      });
+    } catch (error: any) {
+       toast({
+        title: 'Password Reset Email Sent',
+        description: 'Please check your inbox to reset your password.',
       });
     } finally {
       setIsLoading(false);
@@ -80,7 +106,12 @@ export default function LoginPage() {
                 disabled={isLoading}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <div className="flex items-center justify-between">
+              <Button type="button" variant="link" className="p-0 h-auto" onClick={handlePasswordReset}>
+                Forgot Password?
+              </Button>
+            </div>
+            <Button type="submit" className="w-full bg-primary text-background hover:bg-primary/90" disabled={isLoading}>
               {isLoading ? 'Authenticating...' : 'Login'}
             </Button>
           </form>

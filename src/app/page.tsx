@@ -3,24 +3,66 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import BlinkingCursor from '@/components/blinking-cursor';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Cpu, FileText, BarChart } from 'lucide-react';
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-12rem)] text-center">
-      <div className="border border-primary/50 p-8 md:p-12 rounded-lg shadow-[0_0_20px_theme(colors.primary/0.5)] max-w-3xl">
+    <div className="flex flex-col items-center justify-center text-center py-12">
+      <div className="max-w-4xl mx-auto">
         <h1 className="text-4xl md:text-6xl font-bold text-primary mb-4 flex items-center justify-center">
-          InterviewOS
+          Master PM Interviews with AI
           <BlinkingCursor />
         </h1>
-        <p className="text-lg md:text-xl text-foreground mb-8 max-w-xl mx-auto">
-          Your personal AI-powered practice platform for Product Manager interviews. Upload your resume, configure your target role, and ace your next interview.
+        <p className="text-lg md:text-xl text-foreground/80 mb-8 max-w-2xl mx-auto">
+          Upload your resume. Get personalized questions. Receive expert feedback.
         </p>
-        <Button asChild size="lg" className="shadow-[0_0_15px_theme(colors.primary/0.7)]">
-          <Link href="/signup">Get Started</Link>
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Button asChild size="lg" className="bg-primary text-background hover:bg-primary/90 shadow-[0_0_15px_theme(colors.primary/0.7)]">
+            <Link href="/signup">Start Practicing</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/interview/new">Try Ghost Mode</Link>
+          </Button>
+        </div>
       </div>
-      <div className="mt-8 text-sm text-muted-foreground">
-        <p>Ready to practice? <Link href="/login" className="underline hover:text-primary">Login here</Link>.</p>
+
+      <div className="mt-24 w-full max-w-5xl">
+        <div className="grid md:grid-cols-3 gap-8 text-left">
+          <Card className="bg-transparent border-primary/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Cpu className="text-primary" />
+                AI-Powered Questions
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">Dynamic questions based on your background and the specific role you're targeting.</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-transparent border-primary/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="text-primary" />
+                Resume Integration
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">Personalized interview flow generated directly from your CV to simulate real-world scenarios.</p>
+            </CardContent>
+          </Card>
+          <Card className="bg-transparent border-primary/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart className="text-primary" />
+                Expert Feedback
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-muted-foreground">Detailed scoring and actionable improvement suggestions to help you grow.</p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

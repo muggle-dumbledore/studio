@@ -3,10 +3,11 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/components/auth-provider';
 import Header from '@/components/header';
 import './globals.css';
+import Footer from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: 'InterviewOS',
-  description: 'AI-powered interview practice platform for Product Managers.',
+  title: 'Wireframe AI',
+  description: 'Master PM Interviews with AI.',
 };
 
 export default function RootLayout({
@@ -26,9 +27,10 @@ export default function RootLayout({
       </head>
       <body className="font-code antialiased">
         <AuthProvider>
-          <div className="min-h-screen bg-background font-code text-foreground">
+          <div className="min-h-screen bg-background font-code text-foreground flex flex-col">
             <Header />
-            <main className="container mx-auto px-4 py-8">{children}</main>
+            <main className="container mx-auto px-4 py-8 flex-grow">{children}</main>
+            <Footer />
           </div>
           <Toaster />
         </AuthProvider>

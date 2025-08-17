@@ -16,6 +16,7 @@ import BlinkingCursor from '@/components/blinking-cursor';
 export default function SignUpPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
@@ -29,6 +30,14 @@ export default function SignUpPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password !== confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign up failed',
+        description: 'Passwords do not match.',
+      });
+      return;
+    }
     setIsLoading(true);
     try {
       await createUserWithEmailAndPassword(auth, email, password);
@@ -80,7 +89,19 @@ export default function SignUpPage() {
                 disabled={isLoading}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+             <div className="space-y-2">
+              <Label htmlFor="confirm-password">&gt; confirm password</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                placeholder="********"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+            <Button type="submit" className="w-full bg-primary text-background hover:bg-primary/90" disabled={isLoading}>
               {isLoading ? 'Initializing...' : 'Sign Up'}
             </Button>
           </form>
