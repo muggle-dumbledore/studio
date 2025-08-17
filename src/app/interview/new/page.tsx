@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { generateQuestions } from './actions';
 import BlinkingCursor from '@/components/blinking-cursor';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
+import Link from 'next/link';
 
 const formSchema = z.object({
   resumeText: z.string().min(100, { message: 'Resume text must be at least 100 characters.' }),
@@ -40,42 +43,44 @@ export default function NewInterviewPage() {
       skillAreas: '',
     },
   });
-
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
-  }, [loading, user, router]);
-
-  if (loading || !user) {
-    return <div>Loading...</div>;
-  }
   
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsGenerating(true);
     try {
       const questions = await generateQuestions(values);
 
-      const interviewData = {
-        userId: user!.uid,
-        config: {
-          roleType: values.roleType,
-          companyFocus: values.companyFocus,
-          skillAreas: values.skillAreas,
-        },
-        resumeText: values.resumeText,
-        questions,
-        createdAt: serverTimestamp(),
-      };
-
-      const docRef = await addDoc(collection(db, 'interviews'), interviewData);
-      
-      toast({
-        title: "Success!",
-        description: "Your interview questions have been generated.",
-      });
-
-      router.push(`/interview/${docRef.id}`);
+      if (user) {
+        // Logged-in user: save to Firestore and redirect
+        const interviewData = {
+          userId: user.uid,
+          config: {
+            roleType: values.roleType,
+            companyFocus: values.companyFocus,
+            skillAreas: values.skillAreas,
+          },
+          resumeText: values.resumeText,
+          questions,
+          createdAt: serverTimestamp(),
+        };
+        const docRef = await addDoc(collection(db, 'interviews'), interviewData);
+        toast({
+          title: "Success!",
+          description: "Your interview questions have been generated and saved.",
+        });
+        router.push(`/interview/${docRef.id}`);
+      } else {
+        // Ghost user: store in session storage and redirect with query params
+        const ghostInterview = {
+            config: {
+                roleType: values.roleType,
+                companyFocus: values.companyFocus,
+                skillAreas: values.skillAreas,
+            },
+            questions,
+        };
+        sessionStorage.setItem('ghostInterview', JSON.stringify(ghostInterview));
+        router.push('/interview/ghost');
+      }
 
     } catch (error) {
       console.error(error);
@@ -89,7 +94,21 @@ export default function NewInterviewPage() {
     }
   }
 
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
   return (
+    <>
+    {!user && (
+      <Alert className="mb-8 border-primary/50 text-primary">
+        <Terminal className="h-4 w-4" />
+        <AlertTitle>You are in Ghost Mode</AlertTitle>
+        <AlertDescription>
+          Your session will not be saved. <Link href="/signup" className="underline">Sign up</Link> to save your progress.
+        </AlertDescription>
+      </Alert>
+    )}
     <Card className="border-primary/50 shadow-[0_0_20px_theme(colors.primary/0.3)]">
       <CardHeader>
         <CardTitle className="text-2xl flex items-center">
@@ -167,5 +186,6 @@ export default function NewInterviewPage() {
         </Form>
       </CardContent>
     </Card>
+    </>
   );
 }
