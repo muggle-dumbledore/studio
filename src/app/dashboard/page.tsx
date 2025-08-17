@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -110,9 +111,11 @@ export default function DashboardPage() {
                       <CardDescription>at {interview.config.companyFocus}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                      <p className="text-sm text-muted-foreground">
-                        Practiced on: {new Date(interview.createdAt.seconds * 1000).toLocaleDateString()}
-                      </p>
+                      {interview.createdAt && (
+                        <p className="text-sm text-muted-foreground">
+                          Practiced on: {new Date(interview.createdAt.seconds * 1000).toLocaleDateString()}
+                        </p>
+                      )}
                     </CardContent>
                   </Card>
                 </Link>
