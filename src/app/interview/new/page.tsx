@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,6 +33,7 @@ export default function NewInterviewPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -43,6 +44,46 @@ export default function NewInterviewPage() {
       skillAreas: '',
     },
   });
+
+  useEffect(() => {
+    const fetchProfileData = async () => {
+        if(loading) return;
+        setIsProfileLoading(true);
+
+        let resume = '';
+        if (user) {
+            try {
+                const userDoc = await getDoc(doc(db, 'users', user.uid));
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    resume = userData.resumeText || '';
+                }
+            } catch (error) {
+                console.error("Failed to fetch user profile:", error);
+                toast({
+                    variant: "destructive",
+                    title: "Error",
+                    description: "Could not load your profile data."
+                });
+            }
+        } else {
+            // Ghost mode
+            resume = sessionStorage.getItem('ghostResume') || '';
+        }
+
+        if (resume) {
+            form.setValue('resumeText', resume);
+        } else if (!user) {
+             toast({
+                title: "No Resume Found",
+                description: "You're in Ghost Mode without a resume. Please go back to provide one.",
+            });
+             router.push('/profile/setup');
+        }
+        setIsProfileLoading(false);
+    };
+    fetchProfileData();
+  }, [user, loading, form, router, toast]);
   
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsGenerating(true);
@@ -69,7 +110,7 @@ export default function NewInterviewPage() {
         });
         router.push(`/interview/${docRef.id}`);
       } else {
-        // Ghost user: store in session storage and redirect with query params
+        // Ghost user: store in session storage and redirect
         const ghostInterview = {
             config: {
                 roleType: values.roleType,
@@ -94,8 +135,8 @@ export default function NewInterviewPage() {
     }
   }
 
-  if (loading) {
-    return <div>Loading...</div>;
+  if (loading || isProfileLoading) {
+    return <div>Loading session and profile...</div>;
   }
 
   return (
@@ -125,13 +166,13 @@ export default function NewInterviewPage() {
               name="resumeText"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>&gt; Paste your resume text</FormLabel>
+                  <FormLabel>&gt; Your resume text (from profile)</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Paste your full resume here to personalize the questions..."
+                      placeholder="Your resume text will be loaded here..."
                       className="min-h-[200px]"
                       {...field}
-                      disabled={isGenerating}
+                      disabled
                     />
                   </FormControl>
                   <FormMessage />
@@ -179,7 +220,7 @@ export default function NewInterviewPage() {
                 )}
               />
             </div>
-            <Button type="submit" size="lg" disabled={isGenerating}>
+            <Button type="submit" size="lg" disabled={isGenerating || isProfileLoading}>
               {isGenerating ? 'Generating Questions...' : 'Start Interview'}
             </Button>
           </form>

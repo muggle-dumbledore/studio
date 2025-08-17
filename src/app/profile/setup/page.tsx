@@ -16,9 +16,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Progress } from '@/components/ui/progress';
-import { UploadCloud, FileText, Trash2, PlusCircle } from 'lucide-react';
+import { UploadCloud, FileText, Trash2, PlusCircle, Ghost, Terminal } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const workExperienceSchema = z.object({
   company: z.string().min(1, 'Company is required'),
@@ -35,8 +37,8 @@ const educationSchema = z.object({
 
 const profileSchema = z.object({
   fullName: z.string().min(2, 'Full name is required.'),
-  email: z.string().email(),
-  resumeText: z.string().optional(),
+  email: z.string().email().optional(),
+  resumeText: z.string().min(1, 'Pasting resume text or parsing a file is required.'),
   workExperience: z.array(workExperienceSchema),
   skills: z.array(z.string()),
   education: z.array(educationSchema),
@@ -84,13 +86,28 @@ export default function ProfileSetupPage() {
   const { fields: eduFields, append: appendEdu, remove: removeEdu } = useFieldArray({ control: form.control, name: "education" });
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
     if (user) {
       form.setValue('email', user.email || '');
     }
-  }, [user, loading, router, form]);
+  }, [user, form]);
+  
+  const handleProceedAsGuest = () => {
+    // In a real scenario, you might store this in session storage
+    // and then navigate to the new interview page.
+    const resumeText = form.getValues('resumeText');
+    if (!resumeText) {
+        toast({
+            variant: 'destructive',
+            title: 'Resume is required',
+            description: 'Please paste your resume text to proceed in Ghost Mode.'
+        });
+        return;
+    }
+    // For now, just navigating with the concept.
+    // We'll pass the data later.
+    sessionStorage.setItem('ghostResume', resumeText);
+    router.push('/interview/new');
+  }
 
   const handleParseResume = async () => {
     setIsParsing(true);
@@ -134,7 +151,7 @@ export default function ProfileSetupPage() {
 
   async function onSubmit(values: ProfileFormValues) {
     if (!user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to save your profile.' });
+        handleProceedAsGuest();
         return;
     }
     setIsSaving(true);
@@ -161,17 +178,26 @@ export default function ProfileSetupPage() {
   
   return (
     <div className="max-w-4xl mx-auto">
+         {!user && (
+            <Alert className="mb-8 border-primary/50 text-primary bg-primary/5">
+                <Terminal className="h-4 w-4" />
+                <AlertTitle>You are in Ghost Mode</AlertTitle>
+                <AlertDescription>
+                Your profile will not be saved. <Link href="/signup" className="font-bold underline">Create an account</Link> to track your progress.
+                </AlertDescription>
+            </Alert>
+        )}
         <div className="mb-8">
             <h1 className="text-3xl font-bold text-primary mb-2">Set Up Your Profile</h1>
             <p className="text-muted-foreground">Complete your profile to get personalized interview questions.</p>
-            <Progress value={50} className="w-full mt-4" />
-            <p className="text-sm text-muted-foreground mt-1">Step 1 of 1: Professional Background</p>
+            {user && <Progress value={50} className="w-full mt-4" />}
+            {user && <p className="text-sm text-muted-foreground mt-1">Step 1 of 1: Professional Background</p>}
         </div>
 
         <Card className="border-primary/30 mb-8">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><FileText /> Resume Input</CardTitle>
-                <CardDescription>Upload your resume or paste the text to get started.</CardDescription>
+                <CardDescription>Upload your resume or paste the text to get started. This is used to generate personalized questions.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-all">
@@ -185,31 +211,42 @@ export default function ProfileSetupPage() {
                     <span className="text-muted-foreground">OR</span>
                     <Separator className="flex-1" />
                 </div>
-                <Textarea placeholder="Paste your resume text here..." className="min-h-[200px]" {...form.register('resumeText')} />
+                <FormField
+                    control={form.control}
+                    name="resumeText"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>&gt; Paste your resume text</FormLabel>
+                        <FormControl>
+                            <Textarea placeholder="Paste your resume text here..." className="min-h-[200px]" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <Button onClick={handleParseResume} disabled={isParsing || !form.watch('resumeText')} className="w-full">
-                    {isParsing ? parsingStep : 'Parse Resume'}
+                    {isParsing ? parsingStep : 'Parse Resume & Auto-fill Profile'}
                 </Button>
             </CardContent>
         </Card>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-
+            <h2 className="text-2xl font-bold text-primary mt-12">Review Your Profile</h2>
             <Card className="border-primary/30">
-                <CardHeader><CardTitle>Review Your Profile</CardTitle></CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-6 pt-6">
                     <FormField control={form.control} name="fullName" render={({ field }) => (
                         <FormItem>
                             <FormLabel>&gt; Full Name</FormLabel>
                             <FormControl><Input {...field} /></FormControl><FormMessage />
                         </FormItem>
                     )} />
-                    <FormField control={form.control} name="email" render={({ field }) => (
+                     {user && <FormField control={form.control} name="email" render={({ field }) => (
                         <FormItem>
                             <FormLabel>&gt; Email</FormLabel>
                             <FormControl><Input {...field} readOnly disabled /></FormControl><FormMessage />
                         </FormItem>
-                    )} />
+                    )} />}
                 </CardContent>
             </Card>
 
@@ -298,10 +335,16 @@ export default function ProfileSetupPage() {
             </Card>
 
           <div className="flex justify-end gap-4">
-            <Button type="button" variant="outline" onClick={() => router.push('/dashboard')}>Skip for Now</Button>
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? 'Saving...' : 'Save Profile'}
-            </Button>
+             {user && <Button type="button" variant="outline" onClick={() => router.push('/dashboard')}>Skip for Now</Button>}
+             {user ? (
+                <Button type="submit" disabled={isSaving}>
+                {isSaving ? 'Saving...' : 'Save Profile & Continue'}
+                </Button>
+             ) : (
+                <Button type="submit">
+                    Proceed to Interview Setup
+                </Button>
+             )}
           </div>
         </form>
       </Form>

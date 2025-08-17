@@ -22,7 +22,7 @@ export default function Home() {
             <Link href="/signup">Start Practicing</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/interview/new">Try Ghost Mode</Link>
+            <Link href="/profile/setup">Try Ghost Mode</Link>
           </Button>
         </div>
       </div>
