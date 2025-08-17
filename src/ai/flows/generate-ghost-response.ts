@@ -15,7 +15,7 @@ import { z } from 'genkit';
 const MessageSchema = z.object({
     author: z.enum(['user', 'ai']),
     text: z.string(),
-    timestamp: z.date(),
+    timestamp: z.string().describe('The ISO 8601 timestamp of the message.'),
 });
 export type Message = z.infer<typeof MessageSchema>;
 
@@ -30,9 +30,10 @@ export type GenerateGhostResponseOutput = z.infer<typeof GenerateGhostResponseOu
 
 
 export async function generateGhostResponse(
-  input: GenerateGhostResponseInput
+  input: { author: 'user' | 'ai'; text: string; timestamp: Date; }[]
 ): Promise<GenerateGhostResponseOutput> {
-  return generateGhostResponseFlow(input);
+  const serializedInput = input.map(m => ({ ...m, timestamp: m.timestamp.toISOString() }));
+  return generateGhostResponseFlow(serializedInput);
 }
 
 

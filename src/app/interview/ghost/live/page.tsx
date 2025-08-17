@@ -10,14 +10,19 @@ import BlinkingCursor from '@/components/blinking-cursor';
 import ChatInput from '@/app/interview/[id]/live/_components/chat-input';
 import ChatMessage from '@/app/interview/[id]/live/_components/chat-message';
 import { generateGhostResponse } from '@/ai/flows/generate-ghost-response';
-import type { Message } from '@/ai/flows/generate-ghost-response';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Terminal } from 'lucide-react';
+
+interface GhostMessage {
+    author: 'user' | 'ai';
+    text: string;
+    timestamp: Date;
+}
 
 const GHOST_INTRODUCTION = "Hello! I'm your AI interviewer. Today, we'll run through a general product management interview. We'll cover a few different areas, from product sense to execution. Let's start with a classic: tell me about a product you love and why you love it.";
 
 export default function GhostLiveInterviewPage() {
-  const [messages, setMessages] = useState<Message[]>([{ author: 'ai', text: GHOST_INTRODUCTION, timestamp: new Date() }]);
+  const [messages, setMessages] = useState<GhostMessage[]>([{ author: 'ai', text: GHOST_INTRODUCTION, timestamp: new Date() }]);
   const [isAiTyping, setIsAiTyping] = useState(false);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
@@ -28,18 +33,18 @@ export default function GhostLiveInterviewPage() {
   }, [messages]);
 
   const handleSendMessage = async (text: string) => {
-    const userMessage: Message = { author: 'user', text, timestamp: new Date() };
+    const userMessage: GhostMessage = { author: 'user', text, timestamp: new Date() };
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
     setIsAiTyping(true);
 
     try {
         const aiResponse = await generateGhostResponse(currentMessages);
-        const aiMessage: Message = { author: 'ai', text: aiResponse.response, timestamp: new Date() };
+        const aiMessage: GhostMessage = { author: 'ai', text: aiResponse.response, timestamp: new Date() };
         setMessages(prev => [...prev, aiMessage]);
     } catch(error) {
         console.error("Error generating AI response: ", error);
-        const errorMessage: Message = { author: 'ai', text: "Sorry, I encountered an error. Please try that again.", timestamp: new Date() };
+        const errorMessage: GhostMessage = { author: 'ai', text: "Sorry, I encountered an error. Please try that again.", timestamp: new Date() };
         setMessages(prev => [...prev, errorMessage]);
     } finally {
         setIsAiTyping(false);
