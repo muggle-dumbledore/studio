@@ -20,7 +20,7 @@ export default function Home() {
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild size="lg" className="bg-primary text-background hover:bg-primary/90 shadow-[0_0_15px_theme(colors.primary/0.7)]">
-            <Link href="/signup">Start Practicing</Link>
+            <Link href="/profile/setup">Start Practicing</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
             <Link href="/interview/ghost/live">Try Mock Interview</Link>
