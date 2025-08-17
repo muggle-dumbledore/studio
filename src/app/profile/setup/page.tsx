@@ -186,7 +186,7 @@ export default function ProfileSetupPage() {
                     <Separator className="flex-1" />
                 </div>
                 <Textarea placeholder="Paste your resume text here..." className="min-h-[200px]" {...form.register('resumeText')} />
-                <Button onClick={handleParseResume} disabled={isParsing || !form.getValues('resumeText')} className="w-full">
+                <Button onClick={handleParseResume} disabled={isParsing || !form.watch('resumeText')} className="w-full">
                     {isParsing ? parsingStep : 'Parse Resume'}
                 </Button>
             </CardContent>
