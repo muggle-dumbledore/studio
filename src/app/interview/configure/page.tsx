@@ -54,37 +54,36 @@ export default function ConfigureInterviewPage() {
   });
   
   useEffect(() => {
-    let resume = '';
-    if (user) {
-        const fetchProfileData = async () => {
-            try {
-                const userDoc = await getDoc(doc(db, 'users', user.uid));
-                if (userDoc.exists()) {
-                    const userData = userDoc.data();
-                    resume = userData.resumeText || '';
-                }
-                 if (!resume) {
-                    toast({ title: "Resume Missing", description: "You don't have a resume saved. Please set up your profile." });
-                    router.push('/profile/setup');
-                 } else {
-                    setResumeText(resume);
-                 }
-            } catch (error) {
-                console.error("Failed to fetch user profile:", error);
-            }
-        };
-        fetchProfileData();
-    } else {
-        // Ghost mode
-        resume = sessionStorage.getItem('ghostResume') || '';
-        if (!resume) {
-            toast({ title: "No Resume Found", description: "You need to provide a resume to start a ghost session." });
-            router.push('/profile/setup');
-        } else {
-            setResumeText(resume);
-        }
+    const fetchResume = async () => {
+      let resume = '';
+      if (user) {
+          try {
+              const userDoc = await getDoc(doc(db, 'users', user.uid));
+              if (userDoc.exists()) {
+                  const userData = userDoc.data();
+                  resume = userData.resumeText || '';
+              }
+               if (!resume) {
+                  toast({ title: "Resume Missing", description: "You don't have a resume saved. Please set up your profile." });
+                  router.push('/profile/setup');
+               }
+          } catch (error) {
+              console.error("Failed to fetch user profile:", error);
+          }
+      } else {
+          // Ghost mode
+          resume = sessionStorage.getItem('ghostResume') || '';
+          if (!resume) {
+              toast({ title: "No Resume Found", description: "You need to provide a resume to start a ghost session." });
+              router.push('/profile/setup');
+          }
+      }
+      setResumeText(resume);
+    };
+    if (!loading) {
+      fetchResume();
     }
-  }, [user, router, toast]);
+  }, [user, loading, router, toast]);
 
   const { watch } = form;
   const watchInterviewType = watch('interviewType');
