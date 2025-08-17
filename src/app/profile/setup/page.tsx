@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -194,44 +195,44 @@ export default function ProfileSetupPage() {
             {user && <p className="text-sm text-muted-foreground mt-1">Step 1 of 1: Professional Background</p>}
         </div>
 
-        <Card className="border-primary/30 mb-8">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2"><FileText /> Resume Input</CardTitle>
-                <CardDescription>Upload your resume or paste the text to get started. This is used to generate personalized questions.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                 <div className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-all">
-                    <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <p className="mt-4 text-muted-foreground">Drag & drop your resume here, or click to select a file.</p>
-                    <p className="text-xs text-muted-foreground mt-1">Supported: PDF, DOC, DOCX</p>
-                    <Input type="file" className="hidden" />
-                </div>
-                <div className="flex items-center gap-4">
-                    <Separator className="flex-1" />
-                    <span className="text-muted-foreground">OR</span>
-                    <Separator className="flex-1" />
-                </div>
-                <FormField
-                    control={form.control}
-                    name="resumeText"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>&gt; Paste your resume text</FormLabel>
-                        <FormControl>
-                            <Textarea placeholder="Paste your resume text here..." className="min-h-[200px]" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <Button onClick={handleParseResume} disabled={isParsing || !form.watch('resumeText')} className="w-full">
-                    {isParsing ? parsingStep : 'Parse Resume & Auto-fill Profile'}
-                </Button>
-            </CardContent>
-        </Card>
-
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+            <Card className="border-primary/30 mb-8">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2"><FileText /> Resume Input</CardTitle>
+                    <CardDescription>Upload your resume or paste the text to get started. This is used to generate personalized questions.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="border-2 border-dashed border-primary/30 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-all">
+                        <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground" />
+                        <p className="mt-4 text-muted-foreground">Drag & drop your resume here, or click to select a file.</p>
+                        <p className="text-xs text-muted-foreground mt-1">Supported: PDF, DOC, DOCX</p>
+                        <Input type="file" className="hidden" />
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <Separator className="flex-1" />
+                        <span className="text-muted-foreground">OR</span>
+                        <Separator className="flex-1" />
+                    </div>
+                    <FormField
+                        control={form.control}
+                        name="resumeText"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>&gt; Paste your resume text</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Paste your resume text here..." className="min-h-[200px]" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                    <Button type="button" onClick={handleParseResume} disabled={isParsing || !form.watch('resumeText')} className="w-full">
+                        {isParsing ? parsingStep : 'Parse Resume & Auto-fill Profile'}
+                    </Button>
+                </CardContent>
+            </Card>
+
             <h2 className="text-2xl font-bold text-primary mt-12">Review Your Profile</h2>
             <Card className="border-primary/30">
                 <CardContent className="space-y-6 pt-6">
@@ -351,3 +352,5 @@ export default function ProfileSetupPage() {
     </div>
   );
 }
+
+    
