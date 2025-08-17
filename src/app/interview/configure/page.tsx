@@ -9,7 +9,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { db } from '@/lib/firebase';
-import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, Timestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -59,8 +59,6 @@ export default function ConfigureInterviewPage() {
       const ghostResume = sessionStorage.getItem('ghostResume') || '';
       setResumeText(ghostResume);
     }
-     // A user might navigate here, but we depend on profile page for resume text.
-     // For now, we will proceed without it if not available.
   }, [user]);
 
   const { watch } = form;
@@ -105,7 +103,7 @@ export default function ConfigureInterviewPage() {
           resumeText,
           questions,
           status: 'started',
-          createdAt: serverTimestamp(),
+          createdAt: Timestamp.now(),
         };
         const docRef = await addDoc(collection(db, 'interviews'), interviewData);
         toast({ title: "Success!", description: "Your interview is ready. Starting session..." });
